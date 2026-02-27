@@ -1,0 +1,75 @@
+Part 2: Randomness and Reproducibility (10-epoch recipe)
+
+Chosen fixed recipe from Part 1 (10 epochs):
+{
+  "lr": 0.1,
+  "schedule": "cosine",
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "batch_size": 128,
+  "epochs": 10
+}
+
+(a) Randomness: train twice WITHOUT controlling randomness
+[A1_uncontrolled] Epoch 01/10 | lr=0.1 | train_loss=1.9997 train_acc=28.48% | val_loss=1.6344 val_acc=38.80%
+[A1_uncontrolled] Epoch 02/10 | lr=0.0975528 | train_loss=1.4390 train_acc=46.91% | val_loss=1.4884 val_acc=47.84%
+[A1_uncontrolled] Epoch 03/10 | lr=0.0904508 | train_loss=1.1430 train_acc=58.80% | val_loss=1.0467 val_acc=62.16%
+[A1_uncontrolled] Epoch 04/10 | lr=0.0793893 | train_loss=0.9102 train_acc=67.61% | val_loss=0.8746 val_acc=68.10%
+[A1_uncontrolled] Epoch 05/10 | lr=0.0654508 | train_loss=0.7190 train_acc=74.83% | val_loss=0.8576 val_acc=70.64%
+[A1_uncontrolled] Epoch 06/10 | lr=0.05 | train_loss=0.5921 train_acc=79.45% | val_loss=0.5641 val_acc=80.76%
+[A1_uncontrolled] Epoch 07/10 | lr=0.0345492 | train_loss=0.4963 train_acc=82.78% | val_loss=0.5083 val_acc=82.36%
+[A1_uncontrolled] Epoch 08/10 | lr=0.0206107 | train_loss=0.4084 train_acc=85.96% | val_loss=0.4157 val_acc=85.24%
+[A1_uncontrolled] Epoch 09/10 | lr=0.00954915 | train_loss=0.3363 train_acc=88.36% | val_loss=0.3609 val_acc=87.90%
+[A1_uncontrolled] Epoch 10/10 | lr=0.00244717 | train_loss=0.2883 train_acc=90.10% | val_loss=0.3345 val_acc=88.84%
+
+[A2_uncontrolled] Epoch 01/10 | lr=0.1 | train_loss=1.9767 train_acc=28.75% | val_loss=1.5700 val_acc=40.70%
+[A2_uncontrolled] Epoch 02/10 | lr=0.0975528 | train_loss=1.4256 train_acc=47.63% | val_loss=1.2992 val_acc=53.22%
+[A2_uncontrolled] Epoch 03/10 | lr=0.0904508 | train_loss=1.0990 train_acc=60.62% | val_loss=0.9333 val_acc=67.24%
+[A2_uncontrolled] Epoch 04/10 | lr=0.0793893 | train_loss=0.8629 train_acc=69.30% | val_loss=0.8448 val_acc=70.10%
+[A2_uncontrolled] Epoch 05/10 | lr=0.0654508 | train_loss=0.6932 train_acc=75.80% | val_loss=0.8530 val_acc=71.84%
+[A2_uncontrolled] Epoch 06/10 | lr=0.05 | train_loss=0.5836 train_acc=79.59% | val_loss=0.5726 val_acc=79.50%
+[A2_uncontrolled] Epoch 07/10 | lr=0.0345492 | train_loss=0.4913 train_acc=83.02% | val_loss=0.5277 val_acc=81.82%
+[A2_uncontrolled] Epoch 08/10 | lr=0.0206107 | train_loss=0.4061 train_acc=85.89% | val_loss=0.4319 val_acc=85.42%
+[A2_uncontrolled] Epoch 09/10 | lr=0.00954915 | train_loss=0.3416 train_acc=88.11% | val_loss=0.3700 val_acc=87.26%
+[A2_uncontrolled] Epoch 10/10 | lr=0.00244717 | train_loss=0.2907 train_acc=90.07% | val_loss=0.3429 val_acc=87.48%
+
+A-run summaries:
+A1: best_val_acc=88.84% @ epoch 10 | elapsed=12460.0s
+A2: best_val_acc=87.48% @ epoch 10 | elapsed=11147.3s
+
+Do uncontrolled runs match exactly?
+- val losses identical: False
+- val accs identical:   False
+Expected: False (randomness causes different curves)
+Sources of randomness:
+- Random weight initialization in ResNet-18.
+- Random data augmentation (RandomCrop, RandomHorizontalFlip).
+- Random shuffling of training data.
+- Random train/validation split when not using a seeded generator.
+(b) Exact Reproducibility: fix all seeds + enforce deterministic behavior
+[B1_deterministic] Epoch 01/10 | lr=0.1 | train_loss=1.9876 train_acc=28.88% | val_loss=1.5838 val_acc=40.50%
+[B1_deterministic] Epoch 02/10 | lr=0.0975528 | train_loss=1.4626 train_acc=46.29% | val_loss=1.2971 val_acc=52.38%
+[B1_deterministic] Epoch 03/10 | lr=0.0904508 | train_loss=1.1551 train_acc=58.62% | val_loss=1.1781 val_acc=59.28%
+[B1_deterministic] Epoch 04/10 | lr=0.0793893 | train_loss=0.9000 train_acc=68.30% | val_loss=1.1234 val_acc=62.10%
+[B1_deterministic] Epoch 05/10 | lr=0.0654508 | train_loss=0.7264 train_acc=74.48% | val_loss=0.8181 val_acc=71.42%
+[B1_deterministic] Epoch 06/10 | lr=0.05 | train_loss=0.5984 train_acc=79.20% | val_loss=0.6070 val_acc=79.24%
+[B1_deterministic] Epoch 07/10 | lr=0.0345492 | train_loss=0.5000 train_acc=82.48% | val_loss=0.5922 val_acc=79.64%
+[B1_deterministic] Epoch 08/10 | lr=0.0206107 | train_loss=0.4173 train_acc=85.57% | val_loss=0.4890 val_acc=83.20%
+[B1_deterministic] Epoch 09/10 | lr=0.00954915 | train_loss=0.3417 train_acc=88.20% | val_loss=0.4084 val_acc=85.80%
+[B1_deterministic] Epoch 10/10 | lr=0.00244717 | train_loss=0.2969 train_acc=89.84% | val_loss=0.3839 val_acc=86.88%
+
+
+[B2_deterministic] Epoch 01/10 | lr=0.1 | train_loss=1.9876 train_acc=28.88% | val_loss=1.5838 val_acc=40.50%
+[B2_deterministic] Epoch 02/10 | lr=0.0975528 | train_loss=1.4626 train_acc=46.29% | val_loss=1.2971 val_acc=52.38%
+[B2_deterministic] Epoch 03/10 | lr=0.0904508 | train_loss=1.1551 train_acc=58.62% | val_loss=1.1781 val_acc=59.28%
+[B2_deterministic] Epoch 04/10 | lr=0.0793893 | train_loss=0.9000 train_acc=68.30% | val_loss=1.1234 val_acc=62.10%
+[B2_deterministic] Epoch 05/10 | lr=0.0654508 | train_loss=0.7264 train_acc=74.48% | val_loss=0.8181 val_acc=71.42%
+[B2_deterministic] Epoch 06/10 | lr=0.05 | train_loss=0.5984 train_acc=79.20% | val_loss=0.6070 val_acc=79.24%
+[B2_deterministic] Epoch 07/10 | lr=0.0345492 | train_loss=0.5000 train_acc=82.48% | val_loss=0.5922 val_acc=79.64%
+[B2_deterministic] Epoch 08/10 | lr=0.0206107 | train_loss=0.4173 train_acc=85.57% | val_loss=0.4890 val_acc=83.20%
+[B2_deterministic] Epoch 09/10 | lr=0.00954915 | train_loss=0.3417 train_acc=88.20% | val_loss=0.4084 val_acc=85.80%
+[B2_deterministic] Epoch 10/10 | lr=0.00244717 | train_loss=0.2969 train_acc=89.84% | val_loss=0.3839 val_acc=86.88%
+
+B2-run summary:
+B2: best_val_acc=86.88% @ epoch 10 | elapsed=18951.7s
+Plots saved per run under runs_part2/ (B2 in runs_part2\B2_deterministic)
